@@ -71,10 +71,12 @@ En celle, der ikke kan parses, eller som har en ugyldig dato, logges som warning
 
 `.github/workflows/update.yml`:
 - `schedule` (`17 */6 * * *`) og `workflow_dispatch`: test → scrape → commit `Update gus calendar (+X ~Y -Z)`, hvis der er ændringer.
-- `push` til `main`: kun tests.
+- `push` til `main` og `pull_request`: kun tests.
 - `concurrency: gus-update` forhindrer parallelle kørsler.
 
 **Keepalive:** GitHub slår schedules fra efter 60 dage uden aktivitet i repoet (fx uden for sæsonen, hvor der ikke kommer commits). Jobbet `keepalive` kalder `PUT /actions/workflows/update.yml/enable` ved hver planlagt kørsel, hvilket nulstiller tælleren. Det kræver `permissions: actions: write`. Hvis schedulen alligevel er slået fra: *Actions* → *Update gus calendar* → **Enable workflow**.
+
+**Dependabot** (`.github/dependabot.yml`) laver månedlige PR'er med opdatering af actions og Python-pakker. Tests kører på PR'en, og er de grønne, kan den merges.
 
 ### Hvis Action fejler
 

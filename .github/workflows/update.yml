@@ -6,13 +6,15 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request: # fx Dependabot: kun tests
 
 permissions:
   contents: write
   actions: write # keepalive: genaktivér workflowet, så GitHub ikke slår schedule fra
 
 concurrency:
-  group: gus-update
+  # PR'er får egen gruppe, så de ikke står i kø med (eller annullerer) den planlagte opdatering.
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'gus-update' }}
   cancel-in-progress: false
 
 jobs:
@@ -33,11 +35,11 @@ jobs:
 
       - name: Scrape
         id: scrape
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python scrape.py
 
       - name: Commit changes
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           SUMMARY: ${{ steps.scrape.outputs.summary }}
         run: |
