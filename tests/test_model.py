@@ -12,6 +12,19 @@ def test_infer_date_crosses_new_year():
     assert infer_date(31, 2, TODAY) is None  # ugyldig dato
 
 
+def test_infer_date_stale_spring_table_over_summer():
+    # Forårets tabel ligger stadig på siden i oktober: datoerne er fortid, ikke næste forår.
+    oct_2027 = date(2027, 10, 20)
+    assert infer_date(15, 4, oct_2027) == date(2027, 4, 15)
+    assert infer_date(1, 3, oct_2027) == date(2027, 3, 1)
+
+
+def test_infer_date_horizon():
+    assert infer_date(10, 4, date(2026, 12, 13)) == date(2027, 4, 10)  # 118 dage frem
+    assert infer_date(15, 4, date(2026, 12, 13)) == date(2026, 4, 15)  # 123 dage frem: for langt -> fortid
+    assert infer_date(29, 2, date(2027, 12, 1)) == date(2028, 2, 29)  # skudår
+
+
 def test_to_event_ok():
     ev = to_event(RawEvent(4, 1, 1, (17, 0), "MIC+CH", 53), TODAY)
     assert ev == Event(date(2027, 1, 1), time(17, 0), "gus", "MIC+CH")

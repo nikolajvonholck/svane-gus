@@ -28,7 +28,7 @@ Gusplanen ligger i `<div class="stom-kalender">` som en eller flere **WP Table B
 
 - Ugedagen står i rækkeoverskriften, ugenummeret i kolonneoverskriften (`Ugedag | Uge 44 …`).
 - Hver celle har to `<p>`: dato + evt. tid, og gusmester(e)/type.
-- Datoer har intet år. Året er det (`today.year ± 1`), der ligger nærmest i dag, så sæsonen kan krydse nytår.
+- Datoer har intet år. Året er den seneste forekomst, der højst ligger **4 måneder frem** (planer lægges kun 1–2 uger før måneden). Så krydser sæsonen nytår korrekt, og en gammel forårstabel, der bliver liggende hen over sommeren, forbliver fortid.
 - **Teksten (datoen) er autoritativ.** Hver celle bliver til et event på datoen i teksten. Passer datoen ikke med rækkens ugedag eller kolonnens uge, får eventet `⚠ står under uge 45, lørdag` i titlen og en forklaring i beskrivelsen, så tvivlen kan ses i kalenderen. Retter klubben fejlen, forsvinder markeringen ved næste kørsel.
 
 ## Event-typer

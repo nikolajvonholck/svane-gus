@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import date, time
+from datetime import date, time, timedelta
 
 from .parse import WEEKDAYS, RawEvent
 
@@ -23,15 +23,24 @@ class Event:
         return f"gus-{self.date:%Y%m%d}-{suffix}@svanevinterbad"
 
 
+# Planer lægges op 1-2 uger før måneden, så en dato ligger aldrig langt ude i fremtiden.
+MAX_AHEAD = timedelta(days=120)
+
+
 def infer_date(day: int, month: int, today: date) -> date | None:
-    """Datoen ``day/month`` i det år (``today.year`` ±1), der ligger nærmest ``today``."""
-    candidates = []
-    for year in (today.year - 1, today.year, today.year + 1):
+    """Seneste forekomst af ``day/month``, der højst ligger ``MAX_AHEAD`` ude i fremtiden.
+
+    Holder så længe en gammel tabel ligger på siden i under ca. 8 måneder (fx hen over sommeren).
+    None ved ugyldig dato (fx 31/2).
+    """
+    for year in (today.year + 1, today.year, today.year - 1):
         try:
-            candidates.append(date(year, month, day))
+            d = date(year, month, day)
         except ValueError:
-            pass
-    return min(candidates, key=lambda d: abs((d - today).days), default=None)
+            continue
+        if d <= today + MAX_AHEAD:
+            return d
+    return None
 
 
 _BOERNEGUS_RE = re.compile(r"^børnegus\s*\(?([^)]*?)\)?$", re.IGNORECASE)
