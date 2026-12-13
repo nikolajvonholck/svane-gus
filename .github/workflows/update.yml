@@ -1,0 +1,62 @@
+name: Update gus calendar
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: write # keepalive: genaktivér workflowet, så GitHub ikke slår schedule fra
+
+concurrency:
+  group: gus-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - run: pytest -q
+
+      - name: Scrape
+        id: scrape
+        if: github.event_name != 'push'
+        run: python scrape.py
+
+      - name: Commit changes
+        if: github.event_name != 'push'
+        env:
+          SUMMARY: ${{ steps.scrape.outputs.summary }}
+        run: |
+          git add events.json docs/gus.ics
+          if git diff --cached --quiet; then
+            echo "Ingen ændringer."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update gus calendar ($SUMMARY)"
+          git push
+
+  keepalive:
+    # GitHub slår schedules fra efter 60 dage uden aktivitet i repoet. Workflowet
+    # genaktiveres ved hver planlagt kørsel, hvilket nulstiller 60-dages-tælleren.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable"

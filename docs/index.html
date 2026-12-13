@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Svane Gus – kalenderabonnement</title>
+  <style>
+    body { font: 17px/1.5 system-ui, -apple-system, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; color: #1a1a1a; }
+    h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+    .lead { color: #555; margin-top: 0; }
+    .buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+    .buttons a { display: inline-block; padding: .6rem 1rem; border-radius: .5rem; background: #0b4f6c; color: #fff; text-decoration: none; }
+    .buttons a.secondary { background: #e8eef1; color: #0b4f6c; }
+    code { display: block; background: #f3f4f5; padding: .6rem .8rem; border-radius: .4rem; word-break: break-all; }
+    li { margin-bottom: .4rem; }
+    small { color: #777; }
+  </style>
+</head>
+<body>
+  <h1>Svane Gus</h1>
+  <p class="lead">Gusplanen fra <a href="https://svanevinterbad.dk/Gus">Svane Vinterbad</a> som kalender, du kan abonnere på. Den opdateres automatisk hver 6. time.</p>
+
+  <div class="buttons">
+    <a href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fnikolajvonholck.github.io%2Fsvane-gus%2Fgus.ics">Tilføj til Google Kalender</a>
+    <a href="webcal://nikolajvonholck.github.io/svane-gus/gus.ics">Abonnér (Apple / Outlook)</a>
+    <a class="secondary" href="gus.ics">Download .ics</a>
+  </div>
+
+  <p>Abonnements-URL:</p>
+  <code>https://nikolajvonholck.github.io/svane-gus/gus.ics</code>
+
+  <h2>Sådan abonnerer du manuelt</h2>
+  <ul>
+    <li><strong>Google Kalender:</strong> Andre kalendere → + → <em>Fra URL</em> → indsæt URL'en.</li>
+    <li><strong>Apple Kalender:</strong> Arkiv → <em>Nyt kalenderabonnement…</em> → indsæt URL'en.</li>
+    <li><strong>Outlook:</strong> Tilføj kalender → <em>Abonner fra web</em> → indsæt URL'en.</li>
+  </ul>
+  <p><small>Google henter kun abonnerede kalendere cirka hver 8.–24. time, så ændringer kan være forsinkede. Ikke officielt fra Svane Vinterbad. Tjek altid <a href="https://svanevinterbad.dk/Gus">originalen</a>.</small></p>
+</body>
+</html>
