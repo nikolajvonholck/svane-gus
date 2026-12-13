@@ -1,4 +1,4 @@
 requests>=2.32,<3
-beautifulsoup4>=4.12,<5
+beautifulsoup4>=4.15.0,<5
 icalendar>=6,<8
 pytest>=9.2.0,<10
