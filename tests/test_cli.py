@@ -108,3 +108,19 @@ def test_unreadable_cell_becomes_warning_then_fixed(tmp_path, fixture_html):
     events = json.loads(store.read_text())
     assert "gus-20261216-warn@svanevinterbad" not in events
     assert "gus-20261216-1100@svanevinterbad" in events
+
+
+def test_copy_paste_duplicate_is_flagged_not_lost(tmp_path, fixture_html):
+    store, out = _paths(tmp_path)
+    html = tmp_path / "dup.html"
+    # Søndag uge 46 ("15/11, 17:00 MS") får copy-pastet datoen fra søndag uge 45 ("8/11, 18:00 PJN").
+    html.write_bytes(fixture_html.replace(b">15/11, 17:00<", b">8/11, 18:00<"))
+    args = ["--html", str(html), "--today", "2026-12-13", "--store", str(store), "--out", str(out)]
+    assert scrape.main(args) == 0
+    events = json.loads(store.read_text())
+    assert len(events) == 43
+    dup = events["gus-20261108-1800@svanevinterbad"]
+    assert dup["gusmester"] == "PJN / MS"
+    ics = out.read_text()
+    assert "SUMMARY:Gus – PJN / MS ⚠ dobbelt" in ics
+    assert "Dobbelt: Flere celler" in ics

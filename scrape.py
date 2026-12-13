@@ -18,7 +18,7 @@ from pathlib import Path
 import requests
 
 from gus import ics, store
-from gus.model import to_event, warning_events
+from gus.model import cell_text, combine_duplicates, to_event, warning_events
 from gus.parse import Unparsed, parse_html
 
 URL = "https://svanevinterbad.dk/Gus"
@@ -45,16 +45,20 @@ def run(html: bytes | str, today: date, store_path: Path, out_path: Path, now: s
 
     # Teksten er autoritativ. Ulæselige celler, ugyldige datoer (fx 31/2) og gus uden tid bliver til
     # heldags-advarsler på datoen ud fra cellens placering (uge + ugedag).
-    events = []
+    pairs = []
     unparsed = list(parsed.unparsed)
     for raw in parsed.events:
         ev = to_event(raw, today)
         if ev is None:
-            unparsed.append(Unparsed(f"{raw.day}/{raw.month} {raw.label}", raw.weekday, raw.week))
+            unparsed.append(Unparsed(cell_text(raw), raw.weekday, raw.week))
             continue
         if ev.mismatch:
             log.warning("%s %s står under %s; bruger datoen fra teksten", ev.date, raw.label, ev.mismatch)
-        events.append(ev)
+        pairs.append((raw, ev))
+    events = combine_duplicates(pairs)
+    for ev in events:
+        if ev.duplicate:
+            log.warning("Dobbelt %s: %s", ev.uid, ev.duplicate)
     for c in unparsed:
         log.warning("Ulæselig celle (uge %s, %s): %r", c.week, c.weekday, c.text)
 

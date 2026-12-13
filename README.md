@@ -39,7 +39,8 @@ Gusplanen ligger i `<div class="stom-kalender">` som en eller flere **WP Table B
 | `15:00 Børnegus HB` / `Børnegus (HB)` | **Børnegus (HB)**, 1 time |
 | `GÆSTEDAG` (uden tid) | **Gæstedag (Svane)**, heldag |
 | `27/10, 19:00 MIC+CH` i mandagsrækken (27/10 er tirsdag) | **Gus – MIC+CH ⚠ står under uge 44, mandag** på tirsdag 27/10 |
-| Ulæselig celle, ugyldig dato (31/2) eller gus uden tid, fx `16/12 kl elleve? HB` under uge 51, onsdag | **⚠ Ulæselig gus: "16/12 kl elleve? HB"**, heldag på datoen ud fra uge + ugedag (16/12). Flere på samme dag samles i ét event |
+| Ulæselig celle, ugyldig dato (31/2), gus uden tid eller to klokkeslæt i én celle, fx `16/12 kl elleve? HB` under uge 51, onsdag | **⚠ Ulæselig gus: "16/12 kl elleve? HB"**, heldag på datoen ud fra uge + ugedag (16/12). Flere på samme dag samles i ét event |
+| To celler med samme dato og tid (fx copy-paste: uge 46 søndag siger `8/11, 18:00 MS`, men 8/11 18:00 PJN står allerede i uge 45) | **Gus – PJN / MS ⚠ dobbelt**: ét event, hvor beskrivelsen viser begge cellers placering og tekst. Et andet gus-event mangler sandsynligvis |
 
 UID er `gus-YYYYMMDD-HHMM@svanevinterbad` (heldag: `-allday`). Skifter gusmesteren, beholder eventet sit UID, og `SEQUENCE` tælles op.
 

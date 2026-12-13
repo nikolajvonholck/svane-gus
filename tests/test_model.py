@@ -1,6 +1,14 @@
 from datetime import date, time
 
-from gus.model import Event, classify, infer_date, infer_week_date, to_event, warning_events
+from gus.model import (
+    Event,
+    classify,
+    combine_duplicates,
+    infer_date,
+    infer_week_date,
+    to_event,
+    warning_events,
+)
 from gus.parse import RawEvent, Unparsed
 
 TODAY = date(2026, 12, 13)
@@ -70,3 +78,30 @@ def test_warning_events_grouped_per_day():
         Event(date(2026, 12, 17), None, "warning", "x"),
     ]
     assert warning_events(cells, TODAY)[0].uid == "gus-20261216-warn@svanevinterbad"
+
+
+def test_second_time_in_label_is_warning():
+    assert to_event(RawEvent(2, 16, 12, (11, 0), "HB 19:00 JB", 51), TODAY) is None
+    assert to_event(RawEvent(2, 16, 12, (11, 0), "HB / 19.00 JB", 51), TODAY) is None
+
+
+def test_combine_duplicates():
+    a = RawEvent(6, 8, 11, (18, 0), "PJN", 45)  # rigtig placering
+    b = RawEvent(6, 8, 11, (18, 0), "MS", 46)  # copy-paste: står under uge 46
+    c = RawEvent(6, 22, 11, (17, 0), "TL", 47)
+    pairs = [(r, to_event(r, TODAY)) for r in (a, b, c)]
+    out = combine_duplicates(pairs)
+    assert len(out) == 2
+    dup = out[0]
+    assert dup.uid == "gus-20261108-1800@svanevinterbad"
+    assert dup.gusmester == "PJN / MS"
+    assert dup.mismatch == ""
+    assert dup.duplicate == 'uge 45, søndag: "8/11 18:00 PJN" / uge 46, søndag: "8/11 18:00 MS"'
+    assert out[1] == pairs[2][1]
+
+
+def test_combine_identical_text_is_still_flagged():
+    a = RawEvent(6, 8, 11, (18, 0), "PJN", 45)
+    b = RawEvent(6, 8, 11, (18, 0), "PJN", 46)
+    (dup,) = combine_duplicates([(r, to_event(r, TODAY)) for r in (a, b)])
+    assert dup.gusmester == "PJN" and dup.duplicate

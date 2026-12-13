@@ -55,7 +55,9 @@ def summary(rec: dict) -> str:
         title = f"Børnegus ({gusmester})" if gusmester else "Børnegus"
     else:
         title = f"Gus – {gusmester}" if gusmester else "Gus"
-    if rec.get("mismatch"):
+    if rec.get("duplicate"):
+        title += " ⚠ dobbelt"
+    elif rec.get("mismatch"):
         title += f" ⚠ står under {rec['mismatch']}"
     return title
 
@@ -69,6 +71,11 @@ def description(rec: dict) -> str:
             f'"{gusmester}"\nTjek {SOURCE_URL}'
         )
     lines = []
+    if rec.get("duplicate"):
+        lines.append(
+            f"⚠ Dobbelt: Flere celler i gusplanen har samme dato og tid: {rec['duplicate']}. "
+            "Mindst én står sandsynligvis med forkert dato, så et andet gus-event kan mangle."
+        )
     if rec.get("mismatch"):
         d = record_date(rec)
         lines.append(

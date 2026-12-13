@@ -13,7 +13,7 @@ from .model import Event
 log = logging.getLogger(__name__)
 
 # Felter der definerer et events indhold. Ændres et af dem, er eventet "ændret".
-CONTENT_FIELDS = ("date", "start", "kind", "gusmester", "mismatch")
+CONTENT_FIELDS = ("date", "start", "kind", "gusmester", "mismatch", "duplicate")
 
 Store = dict[str, dict]
 
@@ -36,6 +36,7 @@ def event_content(ev: Event) -> dict:
         "kind": ev.kind,
         "gusmester": ev.gusmester,
         "mismatch": ev.mismatch,
+        **({"duplicate": ev.duplicate} if ev.duplicate else {}),  # kun når sat: ældre records forbliver uændrede
     }
 
 
@@ -82,7 +83,7 @@ def merge(store: Store, events: list[Event], today: date, now: str) -> tuple[Sto
         if old is None:
             new[uid] = {**content, "first_seen": now, "updated": now, "sequence": 0}
             stats.added.append(uid)
-        elif any(old.get(k) != content[k] for k in CONTENT_FIELDS):
+        elif any(old.get(k) != content.get(k) for k in CONTENT_FIELDS):
             new[uid] = {**old, **content, "updated": now, "sequence": old.get("sequence", 0) + 1}
             stats.changed.append(uid)
         else:
