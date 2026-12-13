@@ -18,8 +18,8 @@ from pathlib import Path
 import requests
 
 from gus import ics, store
-from gus.model import to_event
-from gus.parse import parse_html
+from gus.model import to_event, warning_events
+from gus.parse import Unparsed, parse_html
 
 URL = "https://svanevinterbad.dk/Gus"
 USER_AGENT = "svane-gus-ical (+https://github.com/nikolajvonholck/svane-gus)"
@@ -43,24 +43,27 @@ def fetch() -> bytes:
 def run(html: bytes | str, today: date, store_path: Path, out_path: Path, now: str) -> store.MergeStats:
     parsed = parse_html(html)
 
-    # Teksten er autoritativ: kun ugyldige datoer (fx 31/2) springes over.
+    # Teksten er autoritativ. Ulæselige celler, ugyldige datoer (fx 31/2) og gus uden tid bliver til
+    # heldags-advarsler på datoen ud fra cellens placering (uge + ugedag).
     events = []
     unparsed = list(parsed.unparsed)
     for raw in parsed.events:
         ev = to_event(raw, today)
         if ev is None:
-            unparsed.append(f"{raw.day}/{raw.month} {raw.label} (ugyldig dato)")
+            unparsed.append(Unparsed(f"{raw.day}/{raw.month} {raw.label}", raw.weekday, raw.week))
             continue
         if ev.mismatch:
             log.warning("%s %s står under %s; bruger datoen fra teksten", ev.date, raw.label, ev.mismatch)
         events.append(ev)
-    for text in unparsed:
-        log.warning("Sprunget over: %r", text)
+    for c in unparsed:
+        log.warning("Ulæselig celle (uge %s, %s): %r", c.week, c.weekday, c.text)
 
     if not events:
         raise SanityError("Ingen events fundet på siden – er markuppen ændret?")
     if len(unparsed) > MAX_UNPARSED_RATIO * parsed.cells:
         raise SanityError(f"{len(unparsed)}/{parsed.cells} celler kunne ikke parses")
+
+    events += warning_events(unparsed, today)
 
     old = store.load(store_path)
     prev_upcoming = len(store.upcoming(old, today))

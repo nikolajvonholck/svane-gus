@@ -6,20 +6,23 @@ import re
 from dataclasses import dataclass
 from datetime import date, time, timedelta
 
-from .parse import WEEKDAYS, RawEvent
+from .parse import WEEKDAYS, RawEvent, Unparsed
 
 
 @dataclass(frozen=True)
 class Event:
     date: date
     start: time | None  # None = heldagsevent
-    kind: str  # gus | boernegus | gaestedag
-    gusmester: str
+    kind: str  # gus | boernegus | gaestedag | warning
+    gusmester: str  # for warning: cellens rå tekst
     mismatch: str = ""  # tabelplacering der ikke passer med datoen, fx "uge 45, lørdag"
 
     @property
     def uid(self) -> str:
-        suffix = self.start.strftime("%H%M") if self.start else "allday"
+        if self.kind == "warning":
+            suffix = "warn"
+        else:
+            suffix = self.start.strftime("%H%M") if self.start else "allday"
         return f"gus-{self.date:%Y%m%d}-{suffix}@svanevinterbad"
 
 
@@ -43,6 +46,28 @@ def infer_date(day: int, month: int, today: date) -> date | None:
     return None
 
 
+def infer_week_date(week: int, weekday: int, today: date) -> date | None:
+    """Dato for ugedag i ISO-uge, med samme år-regel som ``infer_date``."""
+    for year in (today.year + 1, today.year, today.year - 1):
+        try:
+            d = date.fromisocalendar(year, week, weekday + 1)
+        except ValueError:  # fx uge 53 i et år med 52 uger
+            continue
+        if d <= today + MAX_AHEAD:
+            return d
+    return None
+
+
+def warning_events(cells: list[Unparsed], today: date) -> list[Event]:
+    """Heldags-advarsler på datoen ud fra cellens placering (uge + ugedag); én pr. dag."""
+    by_date: dict[date, list[str]] = {}
+    for c in cells:
+        d = infer_week_date(c.week, c.weekday, today) if c.week else None
+        if d:
+            by_date.setdefault(d, []).append(c.text)
+    return [Event(d, None, "warning", " / ".join(texts)) for d, texts in by_date.items()]
+
+
 _BOERNEGUS_RE = re.compile(r"^børnegus\s*\(?([^)]*?)\)?$", re.IGNORECASE)
 
 
@@ -57,14 +82,15 @@ def classify(label: str) -> tuple[str, str]:
 
 def to_event(raw: RawEvent, today: date) -> Event | None:
     """Teksten (dato) er autoritativ. Passer den ikke med cellens placering (ugedag/uge),
-    laves eventet alligevel, men placeringen gemmes i ``mismatch``. None kun ved ugyldig dato."""
+    laves eventet alligevel, men placeringen gemmes i ``mismatch``.
+    None (-> advarsel) ved ugyldig dato, eller hvis en gus mangler tidspunkt (kun gæstedage er heldag)."""
     d = infer_date(raw.day, raw.month, today)
-    if d is None:
+    kind, gusmester = classify(raw.label)
+    if d is None or (raw.time is None and kind != "gaestedag"):
         return None
     mismatch = ""
     if d.weekday() != raw.weekday or (raw.week and d.isocalendar().week != raw.week):
         weekday = WEEKDAYS[raw.weekday]
         mismatch = f"uge {raw.week}, {weekday}" if raw.week else weekday
-    kind, gusmester = classify(raw.label)
     start = time(*raw.time) if raw.time else None
     return Event(d, start, kind, gusmester, mismatch)

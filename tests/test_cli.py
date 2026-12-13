@@ -85,3 +85,26 @@ def test_date_not_matching_cell_uses_text_and_flags(tmp_path, fixture_html):
     ics = out.read_text()
     assert "SUMMARY:Gus – MIC+CH ⚠ står under uge 44\\, mandag" in ics
     assert "Datoen fra teksten er brugt" in ics
+
+
+def test_unreadable_cell_becomes_warning_then_fixed(tmp_path, fixture_html):
+    store, out = _paths(tmp_path)
+    html = tmp_path / "bad.html"
+    # Onsdag uge 51 (16/12): "16/12, 11:00 HB" -> ulæselig
+    html.write_bytes(fixture_html.replace(b">16/12, 11:00<", b">16/12 kl elleve?<"))
+    args = ["--html", str(html), "--today", "2026-12-13", "--store", str(store), "--out", str(out)]
+    assert scrape.main(args) == 0
+    events = json.loads(store.read_text())
+    assert len(events) == 44
+    assert events["gus-20261216-warn@svanevinterbad"]["kind"] == "warning"
+    assert "gus-20261216-1100@svanevinterbad" not in events
+    ics = out.read_text()
+    assert 'SUMMARY:⚠ Ulæselig gus: "16/12 kl elleve? HB"' in ics
+    assert "uge 51\\, onsdag" in ics
+
+    # Klubben retter cellen: advarslen forsvinder, det rigtige event kommer.
+    html.write_bytes(fixture_html)
+    assert scrape.main(args) == 0
+    events = json.loads(store.read_text())
+    assert "gus-20261216-warn@svanevinterbad" not in events
+    assert "gus-20261216-1100@svanevinterbad" in events

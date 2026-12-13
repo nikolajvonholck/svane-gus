@@ -47,6 +47,8 @@ def _utc(ts: str) -> datetime:
 
 def summary(rec: dict) -> str:
     kind, gusmester = rec["kind"], rec["gusmester"]
+    if kind == "warning":
+        return f'⚠ Ulæselig gus: "{gusmester}"'
     if kind == "gaestedag":
         title = "Gæstedag (Svane)"
     elif kind == "boernegus":
@@ -60,6 +62,12 @@ def summary(rec: dict) -> str:
 
 def description(rec: dict) -> str:
     kind, gusmester = rec["kind"], rec["gusmester"]
+    if kind == "warning":
+        d = record_date(rec)
+        return (
+            f"Kunne ikke læse gusplanen under uge {d.isocalendar().week}, {WEEKDAYS[d.weekday()]}: "
+            f'"{gusmester}"\nTjek {SOURCE_URL}'
+        )
     lines = []
     if rec.get("mismatch"):
         d = record_date(rec)

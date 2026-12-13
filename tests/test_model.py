@@ -1,7 +1,7 @@
 from datetime import date, time
 
-from gus.model import Event, classify, infer_date, to_event
-from gus.parse import RawEvent
+from gus.model import Event, classify, infer_date, infer_week_date, to_event, warning_events
+from gus.parse import RawEvent, Unparsed
 
 TODAY = date(2026, 12, 13)
 
@@ -40,6 +40,7 @@ def test_to_event_text_is_authoritative_mismatch_flagged():
     assert ev(1, 45).mismatch == "uge 45, tirsdag"  # rigtig ugedag, forkert uge
     assert ev(5).mismatch == "lørdag"  # uge ukendt
     assert to_event(RawEvent(0, 31, 2, None, "X"), TODAY) is None  # ugyldig dato
+    assert to_event(RawEvent(1, 27, 10, None, "MIC+CH", 44), TODAY) is None  # gus uden tid
 
 
 def test_classify():
@@ -53,3 +54,19 @@ def test_classify():
 def test_uid():
     assert Event(date(2026, 10, 26), time(19, 0), "gus", "X").uid == "gus-20261026-1900@svanevinterbad"
     assert Event(date(2026, 11, 7), None, "gaestedag", "").uid == "gus-20261107-allday@svanevinterbad"
+
+
+def test_infer_week_date():
+    assert infer_week_date(51, 2, TODAY) == date(2026, 12, 16)  # onsdag uge 51
+    assert infer_week_date(53, 4, TODAY) == date(2027, 1, 1)  # fredag uge 53 (2026 har 53 uger)
+    assert infer_week_date(2, 0, TODAY) == date(2027, 1, 11)  # uge 2 set fra december
+    assert infer_week_date(44, 0, TODAY) == date(2026, 10, 26)
+
+
+def test_warning_events_grouped_per_day():
+    cells = [Unparsed("???", 2, 51), Unparsed("!!!", 2, 51), Unparsed("x", 3, 51), Unparsed("ingen uge", 0, None)]
+    assert warning_events(cells, TODAY) == [
+        Event(date(2026, 12, 16), None, "warning", "??? / !!!"),
+        Event(date(2026, 12, 17), None, "warning", "x"),
+    ]
+    assert warning_events(cells, TODAY)[0].uid == "gus-20261216-warn@svanevinterbad"

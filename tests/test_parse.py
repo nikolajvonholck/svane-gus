@@ -1,7 +1,7 @@
 from datetime import date
 
 from gus.model import to_event
-from gus.parse import RawEvent, parse_cell, parse_html
+from gus.parse import RawEvent, Unparsed, parse_cell, parse_html
 
 TODAY = date(2026, 12, 13)
 
@@ -38,7 +38,7 @@ def test_unparseable_cells_are_counted_not_fatal():
     </table></div>"""
     res = parse_html(html)
     assert res.events == [RawEvent(0, 26, 10, (19, 0), "MIC+CH", 44)]
-    assert res.unparsed == ["Aflyst pga. storm"]
+    assert res.unparsed == [Unparsed("Aflyst pga. storm", 1, 44)]
     assert res.cells == 2
 
 

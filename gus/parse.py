@@ -33,10 +33,16 @@ class RawEvent(NamedTuple):
     week: int | None = None  # ugenummer fra kolonneoverskriften
 
 
+class Unparsed(NamedTuple):
+    text: str
+    weekday: int
+    week: int | None
+
+
 @dataclass
 class ParseResult:
     events: list[RawEvent] = field(default_factory=list)
-    unparsed: list[str] = field(default_factory=list)
+    unparsed: list[Unparsed] = field(default_factory=list)
     cells: int = 0  # ikke-tomme dataceller
 
 
@@ -74,5 +80,5 @@ def parse_html(html: str | bytes) -> ParseResult:
             if ev:
                 result.events.append(ev)
             else:
-                result.unparsed.append(text)
+                result.unparsed.append(Unparsed(text, weekday, weeks.get(col)))
     return result

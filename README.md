@@ -39,6 +39,7 @@ Gusplanen ligger i `<div class="stom-kalender">` som en eller flere **WP Table B
 | `15:00 Børnegus HB` / `Børnegus (HB)` | **Børnegus (HB)**, 1 time |
 | `GÆSTEDAG` (uden tid) | **Gæstedag (Svane)**, heldag |
 | `27/10, 19:00 MIC+CH` i mandagsrækken (27/10 er tirsdag) | **Gus – MIC+CH ⚠ står under uge 44, mandag** på tirsdag 27/10 |
+| Ulæselig celle, ugyldig dato (31/2) eller gus uden tid, fx `16/12 kl elleve? HB` under uge 51, onsdag | **⚠ Ulæselig gus: "16/12 kl elleve? HB"**, heldag på datoen ud fra uge + ugedag (16/12). Flere på samme dag samles i ét event |
 
 UID er `gus-YYYYMMDD-HHMM@svanevinterbad` (heldag: `-allday`). Skifter gusmesteren, beholder eventet sit UID, og `SEQUENCE` tælles op.
 
@@ -65,7 +66,7 @@ Sanity checks:
 - \> 20 % af de ikke-tomme celler kunne ikke parses (inkl. ugyldige datoer som 31/2)
 - siden har < 50 % af de kommende events fra sidste kørsel (kun når der var ≥ 4)
 
-En celle, der ikke kan parses, eller som har en ugyldig dato, logges som warning og springes over.
+En celle, der ikke kan læses, bliver til en ⚠-advarsel i kalenderen på cellens dato (se Event-typer). Når cellen rettes, forsvinder advarslen. Advarsler arkiveres ikke.
 
 ## GitHub Action
 

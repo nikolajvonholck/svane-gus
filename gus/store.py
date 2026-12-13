@@ -66,7 +66,7 @@ def merge(store: Store, events: list[Event], today: date, now: str) -> tuple[Sto
 
     - Events fra siden indsættes/overskrives; ``updated``/``sequence`` ændres kun ved reel ændring.
     - Kommende events (dato >= today), som ikke længere er på siden, fjernes.
-    - Fortidige events bevares som arkiv.
+    - Fortidige events bevares som arkiv (undtagen advarsler).
     """
     stats = MergeStats()
     new: Store = {}
@@ -91,7 +91,7 @@ def merge(store: Store, events: list[Event], today: date, now: str) -> tuple[Sto
     for uid, rec in store.items():
         if uid in page:
             continue
-        if record_date(rec) >= today:
+        if record_date(rec) >= today or rec["kind"] == "warning":  # advarsler arkiveres ikke
             stats.removed.append(uid)
         else:
             new[uid] = dict(rec)

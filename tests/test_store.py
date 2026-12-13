@@ -48,3 +48,11 @@ def test_merge_does_not_mutate_input():
     snapshot = {k: dict(v) for k, v in initial.items()}
     merge(initial, [Event(FUTURE2.date, FUTURE2.start, "gus", "JB")], TODAY, T1)
     assert initial == snapshot
+
+
+def test_warning_not_archived():
+    past_warning = Event(date(2026, 11, 2), None, "warning", "???")
+    store, _ = merge({}, [past_warning, PAST], TODAY, T0)
+    store, stats = merge(store, [PAST], TODAY, T1)
+    assert stats.removed == [past_warning.uid]
+    assert set(store) == {PAST.uid}
