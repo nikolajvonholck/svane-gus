@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-  pull_request: # fx Dependabot: kun tests
+  pull_request: # tests; Dependabot-PR'er merges automatisk, hvis de er grønne
 
 permissions:
   contents: write
   actions: write # keepalive: genaktivér workflowet, så GitHub ikke slår schedule fra
+  pull-requests: write # auto-merge af Dependabot-PR'er
 
 concurrency:
   # PR'er får egen gruppe, så de ikke står i kø med (eller annullerer) den planlagte opdatering.
@@ -52,6 +53,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update gus calendar ($SUMMARY)"
           git push
+
+      # Kører kun hvis alle trin ovenfor (inkl. pytest) er grønne.
+      - name: Merge Dependabot PR
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.actor == 'dependabot[bot]' &&
+          github.event.pull_request.user.login == 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --squash --delete-branch "$PR_URL"
 
   keepalive:
     # GitHub slår schedules fra efter 60 dage uden aktivitet i repoet. Workflowet
