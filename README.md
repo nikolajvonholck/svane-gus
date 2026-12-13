@@ -78,7 +78,9 @@ En celle, der ikke kan læses, bliver til en ⚠-advarsel i kalenderen på celle
 
 **Keepalive:** GitHub slår schedules fra efter 60 dage uden aktivitet i repoet (fx uden for sæsonen, hvor der ikke kommer commits). Jobbet `keepalive` kalder `PUT /actions/workflows/update.yml/enable` ved hver planlagt kørsel, hvilket nulstiller tælleren. Det kræver `permissions: actions: write`. Hvis schedulen alligevel er slået fra: *Actions* → *Update gus calendar* → **Enable workflow**.
 
-**Dependabot** (`.github/dependabot.yml`) laver månedlige PR'er med opdatering af actions og Python-pakker. Tests kører på PR'en, og er de grønne, merges den automatisk (trinnet *Merge Dependabot PR*). Er de røde, bliver PR'en liggende, og du får en mail.
+**Dependabot** (`.github/dependabot.yml`) laver højst én samlet PR om ugen for GitHub Actions og én for Python-pakker. Tests kører på PR'en; er de grønne, merger du med et klik. Der er bevidst ingen auto-merge: pip-PR'er kommer kun ved nye major-versioner (CI får minor-versioner automatisk via intervallerne i `requirements.txt`), og dem skal et menneske se på.
+
+**Rettigheder:** workflowet har kun læseadgang som standard. `update`-jobbet har `contents: write`, men tokenet gemmes ikke af `actions/checkout` og gives kun til push-trinnet, som kun committer `events.json` og `docs/gus.ics`. `keepalive`-jobbet har kun `actions: write`.
 
 ### Hvis Action fejler
 

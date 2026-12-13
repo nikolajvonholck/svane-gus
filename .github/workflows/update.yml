@@ -6,12 +6,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-  pull_request: # tests; Dependabot-PR'er merges automatisk, hvis de er grønne
+  pull_request: # kun tests
 
+# Læseadgang som standard; skriveadgang gives kun pr. job nedenfor.
 permissions:
-  contents: write
-  actions: write # keepalive: genaktivér workflowet, så GitHub ikke slår schedule fra
-  pull-requests: write # auto-merge af Dependabot-PR'er
+  contents: read
 
 concurrency:
   # PR'er får egen gruppe, så de ikke står i kø med (eller annullerer) den planlagte opdatering.
@@ -22,8 +21,13 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write # bruges kun af push-trinnet
     steps:
+      # Tokenet gemmes ikke i .git/config, så pip-pakker og tests ikke kan få fat i det.
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v7
         with:
@@ -43,6 +47,7 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           SUMMARY: ${{ steps.scrape.outputs.summary }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add events.json docs/gus.ics
           if git diff --cached --quiet; then
@@ -52,24 +57,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update gus calendar ($SUMMARY)"
-          git push
-
-      # Kører kun hvis alle trin ovenfor (inkl. pytest) er grønne.
-      - name: Merge Dependabot PR
-        if: >-
-          github.event_name == 'pull_request' &&
-          github.actor == 'dependabot[bot]' &&
-          github.event.pull_request.user.login == 'dependabot[bot]'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --squash --delete-branch "$PR_URL"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git pull --rebase "$remote" main  # hvis main er rykket under kørslen (fx en merge)
+          git push "$remote" HEAD:main
 
   keepalive:
     # GitHub slår schedules fra efter 60 dage uden aktivitet i repoet. Workflowet
     # genaktiveres ved hver planlagt kørsel, hvilket nulstiller 60-dages-tælleren.
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}

@@ -34,27 +34,30 @@ class Event:
         return f"gus-{self.cell:%Y%m%d}{suffix}@svanevinterbad"
 
 
-def _latest_within_horizon(make_date, today: date) -> date | None:
-    """Seneste forekomst (næste år, i år, sidste år), der højst ligger ``MAX_AHEAD`` frem.
+def infer_week_date(week: int, weekday: int, today: date) -> date | None:
+    """Cellens dato: seneste forekomst af (uge, ugedag), der højst ligger ``MAX_AHEAD`` frem.
 
     Holder så længe en gammel tabel ligger på siden i under ca. 8 måneder (fx hen over sommeren).
     """
     for year in (today.year + 1, today.year, today.year - 1):
         try:
-            d = make_date(year)
-        except ValueError:  # fx 31/2, eller uge 53 i et år med 52 uger
+            d = date.fromisocalendar(year, week, weekday + 1)
+        except ValueError:  # uge 53 i et år med 52 uger
             continue
         if d <= today + MAX_AHEAD:
             return d
     return None
 
 
-def infer_date(day: int, month: int, today: date) -> date | None:
-    return _latest_within_horizon(lambda y: date(y, month, day), today)
-
-
-def infer_week_date(week: int, weekday: int, today: date) -> date | None:
-    return _latest_within_horizon(lambda y: date.fromisocalendar(y, week, weekday + 1), today)
+def nearest_date(day: int, month: int, near: date) -> date | None:
+    """Tekstens dato (dag/måned) i det år, der ligger nærmest cellens dato. None ved fx 31/2."""
+    candidates = []
+    for year in (near.year - 1, near.year, near.year + 1):
+        try:
+            candidates.append(date(year, month, day))
+        except ValueError:
+            pass
+    return min(candidates, key=lambda d: abs(d - near), default=None)
 
 
 def classify(label: str) -> tuple[str, str]:
@@ -78,7 +81,7 @@ def cell_to_event(cell: Cell, today: date) -> Event:
     if not m:
         return warning
     day, month, hh, mm, label = m.groups()
-    d = infer_date(int(day), int(month), today)
+    d = nearest_date(int(day), int(month), cell_day)
     start = time(int(hh), int(mm)) if hh and int(hh) < 24 and int(mm) < 60 else None
     kind, gusmester = classify(label)
     if d is None or _TIME_RE.search(label) or (start is None and kind != "gaestedag"):

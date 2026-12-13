@@ -2,7 +2,7 @@ from datetime import date, time
 
 import pytest
 
-from gus.model import Event, cell_to_event, classify, infer_date, infer_week_date, unique_uids
+from gus.model import Event, cell_to_event, classify, infer_week_date, nearest_date, unique_uids
 from gus.parse import Cell, LayoutError, parse_html
 
 TODAY = date(2026, 12, 13)
@@ -12,23 +12,30 @@ def ev(text, weekday, week):
     return cell_to_event(Cell(text, weekday, week), TODAY)
 
 
-def test_infer_date_crosses_new_year():
-    assert infer_date(1, 1, TODAY) == date(2027, 1, 1)  # Fre 1/1
-    assert infer_date(26, 10, TODAY) == date(2026, 10, 26)  # Man 26/10
-    assert infer_date(31, 2, TODAY) is None  # ugyldig dato
+def test_nearest_date_to_cell():
+    assert nearest_date(1, 1, date(2026, 12, 28)) == date(2027, 1, 1)  # celle i uge 53 -> nytår
+    assert nearest_date(31, 12, date(2027, 1, 1)) == date(2026, 12, 31)
+    assert nearest_date(26, 10, date(2026, 11, 15)) == date(2026, 10, 26)  # copy-paste fra tidligere uge
+    assert nearest_date(29, 2, date(2028, 3, 1)) == date(2028, 2, 29)  # skudår
+    assert nearest_date(31, 2, TODAY) is None  # ugyldig dato
 
 
-def test_infer_date_stale_spring_table_over_summer():
-    # Forårets tabel ligger stadig på siden i oktober: datoerne er fortid, ikke næste forår.
+def test_infer_week_date_stale_spring_table_over_summer():
+    # Forårets tabel ligger stadig på siden i oktober: ugerne er fortid, ikke næste forår.
     oct_2027 = date(2027, 10, 20)
-    assert infer_date(15, 4, oct_2027) == date(2027, 4, 15)
-    assert infer_date(1, 3, oct_2027) == date(2027, 3, 1)
+    assert infer_week_date(15, 3, oct_2027) == date(2027, 4, 15)
+    assert infer_week_date(9, 0, oct_2027) == date(2027, 3, 1)
 
 
-def test_infer_date_horizon():
-    assert infer_date(10, 4, TODAY) == date(2027, 4, 10)  # 118 dage frem
-    assert infer_date(15, 4, TODAY) == date(2026, 4, 15)  # 123 dage frem: for langt -> fortid
-    assert infer_date(29, 2, date(2027, 12, 1)) == date(2028, 2, 29)  # skudår
+def test_infer_week_date_horizon():
+    assert infer_week_date(14, 5, TODAY) == date(2027, 4, 10)  # lørdag uge 14: 118 dage frem
+    assert infer_week_date(15, 2, TODAY) == date(2026, 4, 8)  # onsdag uge 15 2027 er 122 dage frem -> 2026
+
+
+def test_text_year_follows_cell_at_horizon_edge():
+    # Celle mandag uge 15 = 2027-04-12 (inden for 120 dage); teksten "13/4" skal blive 2027, ikke 2026.
+    e = ev("13/4, 19:00 X", 0, 15)
+    assert e.cell == date(2027, 4, 12) and e.date == date(2027, 4, 13)
 
 
 def test_infer_week_date():
