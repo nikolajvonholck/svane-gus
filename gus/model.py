@@ -11,20 +11,21 @@ from .parse import WEEKDAYS, RawEvent, Unparsed
 
 @dataclass(frozen=True)
 class Event:
-    date: date
+    """Én celle i gusplanen = ét event. UID'et kommer fra cellens placering (uge + ugedag),
+    så en celle beholder sit UID, når teksten rettes (fx advarsel -> gus, eller nyt tidspunkt)."""
+
+    date: date  # fra teksten (autoritativ); for advarsler = cellens dato
     start: time | None  # None = heldagsevent
     kind: str  # gus | boernegus | gaestedag | warning
     gusmester: str  # for warning: cellens rå tekst
     mismatch: str = ""  # tabelplacering der ikke passer med datoen, fx "uge 45, lørdag"
-    duplicate: str = ""  # sat når flere celler har samme dato+tid: alle cellernes placering og tekst
+    cell: date | None = None  # cellens dato ud fra uge + ugedag; None = brug ``date``
+    n: int = 1  # løbenummer hvis to celler har samme placering (fx samme uge i to tabeller)
 
     @property
     def uid(self) -> str:
-        if self.kind == "warning":
-            suffix = "warn"
-        else:
-            suffix = self.start.strftime("%H%M") if self.start else "allday"
-        return f"gus-{self.date:%Y%m%d}-{suffix}@svanevinterbad"
+        suffix = f"-{self.n}" if self.n > 1 else ""
+        return f"gus-{(self.cell or self.date):%Y%m%d}{suffix}@svanevinterbad"
 
 
 # Planer lægges op 1-2 uger før måneden, så en dato ligger aldrig langt ude i fremtiden.
@@ -59,14 +60,27 @@ def infer_week_date(week: int, weekday: int, today: date) -> date | None:
     return None
 
 
+def cell_date(week: int | None, weekday: int, today: date) -> date | None:
+    return infer_week_date(week, weekday, today) if week else None
+
+
 def warning_events(cells: list[Unparsed], today: date) -> list[Event]:
-    """Heldags-advarsler på datoen ud fra cellens placering (uge + ugedag); én pr. dag."""
-    by_date: dict[date, list[str]] = {}
+    """Heldags-advarsel for hver ulæselig celle, på cellens dato (uge + ugedag)."""
+    out = []
     for c in cells:
-        d = infer_week_date(c.week, c.weekday, today) if c.week else None
-        if d:
-            by_date.setdefault(d, []).append(c.text)
-    return [Event(d, None, "warning", " / ".join(texts)) for d, texts in by_date.items()]
+        if d := cell_date(c.week, c.weekday, today):
+            out.append(Event(d, None, "warning", c.text, cell=d))
+    return out
+
+
+def unique_uids(events: list[Event]) -> list[Event]:
+    """Giv celler med samme placering hver sit UID (``-2``, ``-3``), så ingen forsvinder."""
+    seen: dict[str, int] = {}
+    out = []
+    for ev in events:
+        n = seen[ev.uid] = seen.get(ev.uid, 0) + 1
+        out.append(replace(ev, n=n) if n > 1 else ev)
+    return out
 
 
 def place(raw: RawEvent) -> str:
@@ -77,26 +91,6 @@ def place(raw: RawEvent) -> str:
 def cell_text(raw: RawEvent) -> str:
     t = f" {raw.time[0]:02d}:{raw.time[1]:02d}" if raw.time else ""
     return f"{raw.day}/{raw.month}{t} {raw.label}"
-
-
-def combine_duplicates(pairs: list[tuple[RawEvent, Event]]) -> list[Event]:
-    """Celler med samme dato+tid (samme UID) samles i ét markeret event, så intet forsvinder stille.
-
-    To celler kan kun have samme dato+tid, hvis mindst én står forkert (typisk copy-paste), så
-    dubletter markeres altid, også når teksten er ens.
-    """
-    groups: dict[str, list[tuple[RawEvent, Event]]] = {}
-    for raw, ev in pairs:
-        groups.setdefault(ev.uid, []).append((raw, ev))
-    out = []
-    for group in groups.values():
-        first = group[0][1]
-        if len(group) > 1:
-            gusmestre = dict.fromkeys(ev.gusmester for _, ev in group if ev.gusmester)
-            cells = " / ".join(f'{place(raw)}: "{cell_text(raw)}"' for raw, _ in group)
-            first = replace(first, gusmester=" / ".join(gusmestre), mismatch="", duplicate=cells)
-        out.append(first)
-    return out
 
 
 _TIME_RE = re.compile(r"\d{1,2}[:.]\d{2}")
@@ -125,4 +119,4 @@ def to_event(raw: RawEvent, today: date) -> Event | None:
     if d.weekday() != raw.weekday or (raw.week and d.isocalendar().week != raw.week):
         mismatch = place(raw)
     start = time(*raw.time) if raw.time else None
-    return Event(d, start, kind, gusmester, mismatch)
+    return Event(d, start, kind, gusmester, mismatch, cell_date(raw.week, raw.weekday, today))

@@ -57,9 +57,3 @@ def test_warning_not_archived():
     assert stats.removed == [past_warning.uid]
     assert set(store) == {PAST.uid}
 
-
-def test_record_without_duplicate_key_is_unchanged():
-    store, _ = merge({}, [FUTURE], TODAY, T0)
-    del_key = {uid: {k: v for k, v in rec.items() if k != "duplicate"} for uid, rec in store.items()}
-    _, stats = merge(del_key, [FUTURE], TODAY, T1)
-    assert stats.summary == "+0 ~0 -0"

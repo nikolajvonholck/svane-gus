@@ -80,14 +80,14 @@ def test_date_not_matching_cell_uses_text_and_flags(tmp_path, fixture_html):
     assert scrape.main(args) == 0
     events = json.loads(store.read_text())
     assert len(events) == 44
-    assert events["gus-20261027-1900@svanevinterbad"]["mismatch"] == "uge 44, mandag"
-    assert events["gus-20261108-1700@svanevinterbad"]["mismatch"] == "uge 46, søndag"
+    assert events["gus-20261026@svanevinterbad"]["mismatch"] == "uge 44, mandag"
+    assert events["gus-20261115@svanevinterbad"]["mismatch"] == "uge 46, søndag"
     ics = out.read_text()
     assert "SUMMARY:Gus – MIC+CH ⚠ står under uge 44\\, mandag" in ics
     assert "Datoen fra teksten er brugt" in ics
 
 
-def test_unreadable_cell_becomes_warning_then_fixed(tmp_path, fixture_html):
+def test_unreadable_cell_becomes_warning_then_fixed_in_place(tmp_path, fixture_html):
     store, out = _paths(tmp_path)
     html = tmp_path / "bad.html"
     # Onsdag uge 51 (16/12): "16/12, 11:00 HB" -> ulæselig
@@ -96,21 +96,20 @@ def test_unreadable_cell_becomes_warning_then_fixed(tmp_path, fixture_html):
     assert scrape.main(args) == 0
     events = json.loads(store.read_text())
     assert len(events) == 44
-    assert events["gus-20261216-warn@svanevinterbad"]["kind"] == "warning"
-    assert "gus-20261216-1100@svanevinterbad" not in events
+    rec = events["gus-20261216@svanevinterbad"]
+    assert rec["kind"] == "warning" and rec["sequence"] == 0
     ics = out.read_text()
     assert 'SUMMARY:⚠ Ulæselig gus: "16/12 kl elleve? HB"' in ics
     assert "uge 51\\, onsdag" in ics
 
-    # Klubben retter cellen: advarslen forsvinder, det rigtige event kommer.
+    # Klubben retter cellen: samme UID opdateres til den rigtige gus.
     html.write_bytes(fixture_html)
     assert scrape.main(args) == 0
-    events = json.loads(store.read_text())
-    assert "gus-20261216-warn@svanevinterbad" not in events
-    assert "gus-20261216-1100@svanevinterbad" in events
+    rec = json.loads(store.read_text())["gus-20261216@svanevinterbad"]
+    assert rec["kind"] == "gus" and rec["start"] == "11:00" and rec["sequence"] == 1
 
 
-def test_copy_paste_duplicate_is_flagged_not_lost(tmp_path, fixture_html):
+def test_copy_paste_date_gives_two_events(tmp_path, fixture_html):
     store, out = _paths(tmp_path)
     html = tmp_path / "dup.html"
     # Søndag uge 46 ("15/11, 17:00 MS") får copy-pastet datoen fra søndag uge 45 ("8/11, 18:00 PJN").
@@ -118,9 +117,8 @@ def test_copy_paste_duplicate_is_flagged_not_lost(tmp_path, fixture_html):
     args = ["--html", str(html), "--today", "2026-12-13", "--store", str(store), "--out", str(out)]
     assert scrape.main(args) == 0
     events = json.loads(store.read_text())
-    assert len(events) == 43
-    dup = events["gus-20261108-1800@svanevinterbad"]
-    assert dup["gusmester"] == "PJN / MS"
-    ics = out.read_text()
-    assert "SUMMARY:Gus – PJN / MS ⚠ dobbelt" in ics
-    assert "Dobbelt: Flere celler" in ics
+    assert len(events) == 44
+    assert events["gus-20261108@svanevinterbad"]["gusmester"] == "PJN"
+    copy = events["gus-20261115@svanevinterbad"]
+    assert copy["date"] == "2026-11-08" and copy["gusmester"] == "MS" and copy["mismatch"] == "uge 46, søndag"
+    assert "SUMMARY:Gus – MS ⚠ står under uge 46\\, søndag" in out.read_text()

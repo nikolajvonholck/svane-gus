@@ -1,442 +1,442 @@
 {
-  "gus-20261026-1900@svanevinterbad": {
+  "gus-20261026@svanevinterbad": {
     "date": "2026-10-26",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MIC+CH",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "19:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261028-1100@svanevinterbad": {
+  "gus-20261028@svanevinterbad": {
     "date": "2026-10-28",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "HB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261029-2000@svanevinterbad": {
+  "gus-20261029@svanevinterbad": {
     "date": "2026-10-29",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "JB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "20:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261101-1700@svanevinterbad": {
+  "gus-20261101@svanevinterbad": {
     "date": "2026-11-01",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MS",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "17:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261103-1900@svanevinterbad": {
+  "gus-20261103@svanevinterbad": {
     "date": "2026-11-03",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MSTF",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "19:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261104-1100@svanevinterbad": {
+  "gus-20261104@svanevinterbad": {
     "date": "2026-11-04",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "HB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261105-2000@svanevinterbad": {
+  "gus-20261105@svanevinterbad": {
     "date": "2026-11-05",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "PJN",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "20:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261107-allday@svanevinterbad": {
+  "gus-20261107@svanevinterbad": {
     "date": "2026-11-07",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "",
     "kind": "gaestedag",
     "mismatch": "",
     "sequence": 0,
     "start": null,
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261108-1800@svanevinterbad": {
+  "gus-20261108@svanevinterbad": {
     "date": "2026-11-08",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "PJN",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "18:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261110-1900@svanevinterbad": {
+  "gus-20261110@svanevinterbad": {
     "date": "2026-11-10",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MSTF",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "19:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261111-1100@svanevinterbad": {
+  "gus-20261111@svanevinterbad": {
     "date": "2026-11-11",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "BL",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261113-1100@svanevinterbad": {
+  "gus-20261113@svanevinterbad": {
     "date": "2026-11-13",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "HB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261115-1700@svanevinterbad": {
+  "gus-20261115@svanevinterbad": {
     "date": "2026-11-15",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MS",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "17:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261116-1900@svanevinterbad": {
+  "gus-20261116@svanevinterbad": {
     "date": "2026-11-16",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "TL",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "19:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261118-1100@svanevinterbad": {
+  "gus-20261118@svanevinterbad": {
     "date": "2026-11-18",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "HB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261119-2000@svanevinterbad": {
+  "gus-20261119@svanevinterbad": {
     "date": "2026-11-19",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "JB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "20:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261122-1700@svanevinterbad": {
+  "gus-20261122@svanevinterbad": {
     "date": "2026-11-22",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "TL",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "17:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261123-1900@svanevinterbad": {
+  "gus-20261123@svanevinterbad": {
     "date": "2026-11-23",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MSTF",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "19:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261126-2000@svanevinterbad": {
+  "gus-20261126@svanevinterbad": {
     "date": "2026-11-26",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "JB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "20:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261127-1100@svanevinterbad": {
+  "gus-20261127@svanevinterbad": {
     "date": "2026-11-27",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "HB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261129-1700@svanevinterbad": {
+  "gus-20261129@svanevinterbad": {
     "date": "2026-11-29",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MS",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "17:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261201-1800@svanevinterbad": {
+  "gus-20261201@svanevinterbad": {
     "date": "2026-12-01",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "BB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "18:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261202-1100@svanevinterbad": {
+  "gus-20261202@svanevinterbad": {
     "date": "2026-12-02",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "HB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261203-1800@svanevinterbad": {
+  "gus-20261203@svanevinterbad": {
     "date": "2026-12-03",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "PJN",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "18:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261205-allday@svanevinterbad": {
+  "gus-20261205@svanevinterbad": {
     "date": "2026-12-05",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "",
     "kind": "gaestedag",
     "mismatch": "",
     "sequence": 0,
     "start": null,
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261206-1700@svanevinterbad": {
+  "gus-20261206@svanevinterbad": {
     "date": "2026-12-06",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MS",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "17:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261208-2000@svanevinterbad": {
+  "gus-20261208@svanevinterbad": {
     "date": "2026-12-08",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MIC+CH",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "20:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261209-1900@svanevinterbad": {
+  "gus-20261209@svanevinterbad": {
     "date": "2026-12-09",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "TS",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "19:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261210-2000@svanevinterbad": {
+  "gus-20261210@svanevinterbad": {
     "date": "2026-12-10",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "JB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "20:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261211-1100@svanevinterbad": {
+  "gus-20261211@svanevinterbad": {
     "date": "2026-12-11",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "HB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261214-1900@svanevinterbad": {
+  "gus-20261214@svanevinterbad": {
     "date": "2026-12-14",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MIC+CH",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "19:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261216-1100@svanevinterbad": {
+  "gus-20261216@svanevinterbad": {
     "date": "2026-12-16",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "HB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261217-1100@svanevinterbad": {
+  "gus-20261217@svanevinterbad": {
     "date": "2026-12-17",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "BL",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261219-1700@svanevinterbad": {
+  "gus-20261219@svanevinterbad": {
     "date": "2026-12-19",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "JB",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "17:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261220-1500@svanevinterbad": {
+  "gus-20261220@svanevinterbad": {
     "date": "2026-12-20",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "HB",
     "kind": "boernegus",
     "mismatch": "",
     "sequence": 0,
     "start": "15:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261221-1700@svanevinterbad": {
+  "gus-20261221@svanevinterbad": {
     "date": "2026-12-21",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "TL",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "17:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261223-1900@svanevinterbad": {
+  "gus-20261223@svanevinterbad": {
     "date": "2026-12-23",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MIC+CH",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "19:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261224-1200@svanevinterbad": {
+  "gus-20261224@svanevinterbad": {
     "date": "2026-12-24",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MS",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "12:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261227-1200@svanevinterbad": {
+  "gus-20261227@svanevinterbad": {
     "date": "2026-12-27",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "PJN",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "12:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261229-1800@svanevinterbad": {
+  "gus-20261229@svanevinterbad": {
     "date": "2026-12-29",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "PJN",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "18:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20261231-1100@svanevinterbad": {
+  "gus-20261231@svanevinterbad": {
     "date": "2026-12-31",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MSTF",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "11:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20270101-1700@svanevinterbad": {
+  "gus-20270101@svanevinterbad": {
     "date": "2027-01-01",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MIC+CH",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "17:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20270102-allday@svanevinterbad": {
+  "gus-20270102@svanevinterbad": {
     "date": "2027-01-02",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "",
     "kind": "gaestedag",
     "mismatch": "",
     "sequence": 0,
     "start": null,
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   },
-  "gus-20270103-1700@svanevinterbad": {
+  "gus-20270103@svanevinterbad": {
     "date": "2027-01-03",
-    "first_seen": "2026-12-13T13:53:19+00:00",
+    "first_seen": "2026-12-13T14:43:07+00:00",
     "gusmester": "MSTF",
     "kind": "gus",
     "mismatch": "",
     "sequence": 0,
     "start": "17:00",
-    "updated": "2026-12-13T13:53:19+00:00"
+    "updated": "2026-12-13T14:43:07+00:00"
   }
 }

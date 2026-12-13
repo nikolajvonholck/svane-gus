@@ -39,10 +39,10 @@ Gusplanen ligger i `<div class="stom-kalender">` som en eller flere **WP Table B
 | `15:00 Børnegus HB` / `Børnegus (HB)` | **Børnegus (HB)**, 1 time |
 | `GÆSTEDAG` (uden tid) | **Gæstedag (Svane)**, heldag |
 | `27/10, 19:00 MIC+CH` i mandagsrækken (27/10 er tirsdag) | **Gus – MIC+CH ⚠ står under uge 44, mandag** på tirsdag 27/10 |
-| Ulæselig celle, ugyldig dato (31/2), gus uden tid eller to klokkeslæt i én celle, fx `16/12 kl elleve? HB` under uge 51, onsdag | **⚠ Ulæselig gus: "16/12 kl elleve? HB"**, heldag på datoen ud fra uge + ugedag (16/12). Flere på samme dag samles i ét event |
-| To celler med samme dato og tid (fx copy-paste: uge 46 søndag siger `8/11, 18:00 MS`, men 8/11 18:00 PJN står allerede i uge 45) | **Gus – PJN / MS ⚠ dobbelt**: ét event, hvor beskrivelsen viser begge cellers placering og tekst. Et andet gus-event mangler sandsynligvis |
+| Ulæselig celle, ugyldig dato (31/2), gus uden tid eller to klokkeslæt i én celle, fx `16/12 kl elleve? HB` under uge 51, onsdag | **⚠ Ulæselig gus: "16/12 kl elleve? HB"**, heldag på datoen ud fra uge + ugedag (16/12). |
+| To celler med samme dato og tid (fx copy-paste: uge 46 søndag siger `8/11, 18:00 MS`, men 8/11 18:00 PJN står allerede i uge 45) | To events: **Gus – PJN** og **Gus – MS ⚠ står under uge 46, søndag**, begge 8/11 kl. 18 |
 
-UID er `gus-YYYYMMDD-HHMM@svanevinterbad` (heldag: `-allday`). Skifter gusmesteren, beholder eventet sit UID, og `SEQUENCE` tælles op.
+**Én celle = ét event.** UID'et kommer fra cellens placering: `gus-<dato ud fra uge + ugedag>@svanevinterbad` (fx `gus-20261216@…` for onsdag i uge 51). Der er én celle pr. dag, så det er unikt. Har to celler alligevel samme placering (fx samme uge i to tabeller), får den anden `-2`. Rettes en celle (ny gusmester, nyt tidspunkt, eller en ⚠-advarsel der bliver læsbar), beholder eventet sit UID, og `SEQUENCE` tælles op, så kalenderen opdaterer det i stedet for at slette og oprette det.
 
 ## Tilstand (`events.json`)
 

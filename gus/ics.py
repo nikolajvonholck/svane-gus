@@ -55,9 +55,7 @@ def summary(rec: dict) -> str:
         title = f"Børnegus ({gusmester})" if gusmester else "Børnegus"
     else:
         title = f"Gus – {gusmester}" if gusmester else "Gus"
-    if rec.get("duplicate"):
-        title += " ⚠ dobbelt"
-    elif rec.get("mismatch"):
+    if rec.get("mismatch"):
         title += f" ⚠ står under {rec['mismatch']}"
     return title
 
@@ -71,11 +69,6 @@ def description(rec: dict) -> str:
             f'"{gusmester}"\nTjek {SOURCE_URL}'
         )
     lines = []
-    if rec.get("duplicate"):
-        lines.append(
-            f"⚠ Dobbelt: Flere celler i gusplanen har samme dato og tid: {rec['duplicate']}. "
-            "Mindst én står sandsynligvis med forkert dato, så et andet gus-event kan mangle."
-        )
     if rec.get("mismatch"):
         d = record_date(rec)
         lines.append(
@@ -104,7 +97,7 @@ def build_calendar(store: Store) -> bytes:
     cal.add("x-published-ttl", "PT6H")
     cal.add_component(_vtimezone())
 
-    # UID = gus-YYYYMMDD-HHMM|allday, så UID-sortering er kronologisk.
+    # UID = gus-<cellens dato>, så sorteringen følger gusplanen.
     for uid, rec in sorted(store.items()):
         d, start = record_date(rec), record_start(rec)
         ev = VEvent()

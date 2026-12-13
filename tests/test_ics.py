@@ -17,7 +17,6 @@ def _store():
         Event(date(2027, 1, 1), time(17, 0), "gus", "MIC+CH"),
         Event(date(2026, 12, 20), time(15, 0), "boernegus", "HB"),
         Event(date(2026, 11, 7), None, "gaestedag", ""),
-        Event(date(2026, 11, 7), time(19, 0), "gus", "JB"),  # samme dag: tid før heldag
         Event(date(2026, 10, 26), time(19, 0), "gus", "MIC+CH"),  # sommertid -> vintertid-grænse
     ]
     return merge({}, events, TODAY, NOW)[0]
@@ -38,7 +37,7 @@ def test_events_roundtrip():
     cal = Calendar.from_ical(build_calendar(_store()))
     events = cal.walk("VEVENT")
     assert [str(e["summary"]) for e in events] == [
-        "Gus – MIC+CH", "Gus – JB", "Gæstedag (Svane)", "Børnegus (HB)", "Gus – MIC+CH",
+        "Gus – MIC+CH", "Gæstedag (Svane)", "Børnegus (HB)", "Gus – MIC+CH",
     ]  # sorteret efter start
     gus = events[0]
     start = gus.decoded("dtstart")
