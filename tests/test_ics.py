@@ -14,10 +14,10 @@ CPH = ZoneInfo("Europe/Copenhagen")
 
 def _store():
     events = [
-        Event(date(2027, 1, 1), time(17, 0), "gus", "MIC+CH"),
-        Event(date(2026, 12, 20), time(15, 0), "boernegus", "HB"),
-        Event(date(2026, 11, 7), None, "gaestedag", ""),
-        Event(date(2026, 10, 26), time(19, 0), "gus", "MIC+CH"),  # sommertid -> vintertid-grænse
+        Event(date(2027, 1, 1), time(17, 0), "gus", "MIC+CH", date(2027, 1, 1)),
+        Event(date(2026, 12, 20), time(15, 0), "boernegus", "HB", date(2026, 12, 20)),
+        Event(date(2026, 11, 7), None, "gaestedag", "", date(2026, 11, 7)),
+        Event(date(2026, 10, 26), time(19, 0), "gus", "MIC+CH", date(2026, 10, 26)),  # lige efter vintertid
     ]
     return merge({}, events, TODAY, NOW)[0]
 

@@ -63,8 +63,8 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 Exit-koder: `0` ok · `1` netværks-/uventet fejl · `2` sanity check fejlede. Ved fejl ændres ingen filer.
 
 Sanity checks:
-- 0 events parset
-- \> 20 % af de ikke-tomme celler kunne ikke parses (inkl. ugyldige datoer som 31/2)
+- 0 celler fundet
+- \> 20 % af cellerne er ⚠-advarsler (ulæselige)
 - siden har < 50 % af de kommende events fra sidste kørsel (kun når der var ≥ 4)
 
 En celle, der ikke kan læses, bliver til en ⚠-advarsel i kalenderen på cellens dato (se Event-typer). Når cellen rettes, forsvinder advarslen. Advarsler arkiveres ikke.
@@ -99,8 +99,8 @@ GitHub sender automatisk en mail ved fejlede kørsler. Typisk er sidens markup �
 
 ```
 scrape.py          CLI: hent → parse → flet → skriv ics
-gus/parse.py       HTML → rå events (ingen netværk)
-gus/model.py       Event, årstalsudledning, klassificering, UID
+gus/parse.py       HTML → celler (tekst, ugedag, uge); ingen netværk
+gus/model.py       celle → event (altid ét), årstal, UID
 gus/store.py       events.json + flette-logik
 gus/ics.py         events → ics (deterministisk)
 tests/             pytest + fixture af siden

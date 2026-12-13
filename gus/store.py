@@ -3,17 +3,11 @@
 from __future__ import annotations
 
 import json
-import logging
 from dataclasses import dataclass, field
 from datetime import date, time
 from pathlib import Path
 
-from .model import Event
-
-log = logging.getLogger(__name__)
-
-# Felter der definerer et events indhold. Ændres et af dem, er eventet "ændret".
-CONTENT_FIELDS = ("date", "start", "kind", "gusmester", "mismatch")
+from .model import WARNING, Event
 
 Store = dict[str, dict]
 
@@ -35,12 +29,12 @@ def event_content(ev: Event) -> dict:
         "start": ev.start.strftime("%H:%M") if ev.start else None,
         "kind": ev.kind,
         "gusmester": ev.gusmester,
-        "mismatch": ev.mismatch,
+        "cell": ev.cell.isoformat(),
     }
 
 
-def record_date(rec: dict) -> date:
-    return date.fromisoformat(rec["date"])
+def record_date(rec: dict, key: str = "date") -> date:
+    return date.fromisoformat(rec[key])
 
 
 def record_start(rec: dict) -> time | None:
@@ -48,9 +42,7 @@ def record_start(rec: dict) -> time | None:
 
 
 def load(path: Path) -> Store:
-    if not path.exists():
-        return {}
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def dumps(store: Store) -> str:
@@ -64,34 +56,27 @@ def upcoming(store: Store, today: date) -> list[str]:
 def merge(store: Store, events: list[Event], today: date, now: str) -> tuple[Store, MergeStats]:
     """Flet events fra siden ind i ``store``. Returnerer en ny store; input ændres ikke.
 
-    - Events fra siden indsættes/overskrives; ``updated``/``sequence`` ændres kun ved reel ændring.
-    - Kommende events (dato >= today), som ikke længere er på siden, fjernes.
+    - Events fra siden indsættes/opdateres; ``updated``/``sequence`` ændres kun ved reel ændring.
+    - Kommende events, som ikke længere er på siden, fjernes.
     - Fortidige events bevares som arkiv (undtagen advarsler).
     """
     stats = MergeStats()
     new: Store = {}
-    page: dict[str, Event] = {}
     for ev in events:
-        if ev.uid in page and page[ev.uid] != ev:
-            log.warning("To forskellige events med samme UID %s; bruger det sidste", ev.uid)
-        page[ev.uid] = ev
-
-    for uid, ev in page.items():
-        content = event_content(ev)
-        old = store.get(uid)
+        content, old = event_content(ev), store.get(ev.uid)
         if old is None:
-            new[uid] = {**content, "first_seen": now, "updated": now, "sequence": 0}
-            stats.added.append(uid)
-        elif any(old.get(k) != content[k] for k in CONTENT_FIELDS):
-            new[uid] = {**old, **content, "updated": now, "sequence": old.get("sequence", 0) + 1}
-            stats.changed.append(uid)
+            new[ev.uid] = {**content, "updated": now, "sequence": 0}
+            stats.added.append(ev.uid)
+        elif any(old.get(k) != v for k, v in content.items()):
+            new[ev.uid] = {**content, "updated": now, "sequence": old["sequence"] + 1}
+            stats.changed.append(ev.uid)
         else:
-            new[uid] = dict(old)
+            new[ev.uid] = dict(old)
 
     for uid, rec in store.items():
-        if uid in page:
+        if uid in new:
             continue
-        if record_date(rec) >= today or rec["kind"] == "warning":  # advarsler arkiveres ikke
+        if record_date(rec) >= today or rec["kind"] == WARNING:
             stats.removed.append(uid)
         else:
             new[uid] = dict(rec)

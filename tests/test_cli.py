@@ -80,8 +80,8 @@ def test_date_not_matching_cell_uses_text_and_flags(tmp_path, fixture_html):
     assert scrape.main(args) == 0
     events = json.loads(store.read_text())
     assert len(events) == 44
-    assert events["gus-20261026@svanevinterbad"]["mismatch"] == "uge 44, mandag"
-    assert events["gus-20261115@svanevinterbad"]["mismatch"] == "uge 46, søndag"
+    assert events["gus-20261026@svanevinterbad"]["date"] == "2026-10-27"
+    assert events["gus-20261115@svanevinterbad"]["date"] == "2026-11-08"
     ics = out.read_text()
     assert "SUMMARY:Gus – MIC+CH ⚠ står under uge 44\\, mandag" in ics
     assert "Datoen fra teksten er brugt" in ics
@@ -120,5 +120,5 @@ def test_copy_paste_date_gives_two_events(tmp_path, fixture_html):
     assert len(events) == 44
     assert events["gus-20261108@svanevinterbad"]["gusmester"] == "PJN"
     copy = events["gus-20261115@svanevinterbad"]
-    assert copy["date"] == "2026-11-08" and copy["gusmester"] == "MS" and copy["mismatch"] == "uge 46, søndag"
+    assert copy["date"] == "2026-11-08" and copy["gusmester"] == "MS" and copy["cell"] == "2026-11-15"
     assert "SUMMARY:Gus – MS ⚠ står under uge 46\\, søndag" in out.read_text()

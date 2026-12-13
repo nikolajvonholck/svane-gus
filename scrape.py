@@ -18,12 +18,12 @@ from pathlib import Path
 import requests
 
 from gus import ics, store
-from gus.model import cell_text, to_event, unique_uids, warning_events
-from gus.parse import Unparsed, parse_html
+from gus.model import WARNING, cell_to_event, unique_uids
+from gus.parse import LayoutError, parse_html
 
 URL = "https://svanevinterbad.dk/Gus"
 USER_AGENT = "svane-gus-ical (+https://github.com/nikolajvonholck/svane-gus)"
-MAX_UNPARSED_RATIO = 0.20
+MAX_WARNING_RATIO = 0.20
 MIN_UPCOMING_RATIO = 0.50
 MIN_UPCOMING_FOR_RATIO_CHECK = 4
 
@@ -41,29 +41,20 @@ def fetch() -> bytes:
 
 
 def run(html: bytes | str, today: date, store_path: Path, out_path: Path, now: str) -> store.MergeStats:
-    parsed = parse_html(html)
+    cells = parse_html(html)
+    if not cells:
+        raise SanityError("Ingen celler fundet på siden – er markuppen ændret?")
 
-    # Teksten er autoritativ. Ulæselige celler, ugyldige datoer (fx 31/2) og gus uden tid bliver til
-    # heldags-advarsler på datoen ud fra cellens placering (uge + ugedag).
-    events = []
-    unparsed = list(parsed.unparsed)
-    for raw in parsed.events:
-        ev = to_event(raw, today)
-        if ev is None:
-            unparsed.append(Unparsed(cell_text(raw), raw.weekday, raw.week))
-            continue
-        if ev.mismatch:
-            log.warning("%s %s står under %s; bruger datoen fra teksten", ev.date, raw.label, ev.mismatch)
-        events.append(ev)
-    for c in unparsed:
-        log.warning("Ulæselig celle (uge %s, %s): %r", c.week, c.weekday, c.text)
-
-    if not events:
-        raise SanityError("Ingen events fundet på siden – er markuppen ændret?")
-    if len(unparsed) > MAX_UNPARSED_RATIO * parsed.cells:
-        raise SanityError(f"{len(unparsed)}/{parsed.cells} celler kunne ikke parses")
-
-    events = unique_uids(events + warning_events(unparsed, today))
+    # Én celle = ét event. Ulæselige celler bliver til ⚠-advarsler på cellens dato.
+    events = unique_uids([cell_to_event(c, today) for c in cells])
+    warnings = [ev for ev in events if ev.kind == WARNING]
+    for ev in events:
+        if ev.kind == WARNING:
+            log.warning("Ulæselig celle %s: %r", ev.uid, ev.gusmester)
+        elif ev.cell != ev.date:
+            log.warning("%s: teksten siger %s; bruger datoen fra teksten", ev.uid, ev.date)
+    if len(warnings) > MAX_WARNING_RATIO * len(cells):
+        raise SanityError(f"{len(warnings)}/{len(cells)} celler kunne ikke læses")
 
     old = store.load(store_path)
     prev_upcoming = len(store.upcoming(old, today))
@@ -102,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         html = args.html.read_bytes() if args.html else fetch()
         stats = run(html, today, args.store, args.out, now)
-    except SanityError as e:
+    except (SanityError, LayoutError) as e:
         log.error("Sanity check fejlede, ingen filer ændret: %s", e)
         return 2
     except Exception:

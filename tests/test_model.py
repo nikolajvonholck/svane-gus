@@ -1,17 +1,15 @@
 from datetime import date, time
 
-from gus.model import (
-    Event,
-    classify,
-    infer_date,
-    infer_week_date,
-    to_event,
-    unique_uids,
-    warning_events,
-)
-from gus.parse import RawEvent, Unparsed
+import pytest
+
+from gus.model import Event, cell_to_event, classify, infer_date, infer_week_date, unique_uids
+from gus.parse import Cell, LayoutError, parse_html
 
 TODAY = date(2026, 12, 13)
+
+
+def ev(text, weekday, week):
+    return cell_to_event(Cell(text, weekday, week), TODAY)
 
 
 def test_infer_date_crosses_new_year():
@@ -28,8 +26,8 @@ def test_infer_date_stale_spring_table_over_summer():
 
 
 def test_infer_date_horizon():
-    assert infer_date(10, 4, date(2026, 12, 13)) == date(2027, 4, 10)  # 118 dage frem
-    assert infer_date(15, 4, date(2026, 12, 13)) == date(2026, 4, 15)  # 123 dage frem: for langt -> fortid
+    assert infer_date(10, 4, TODAY) == date(2027, 4, 10)  # 118 dage frem
+    assert infer_date(15, 4, TODAY) == date(2026, 4, 15)  # 123 dage frem: for langt -> fortid
     assert infer_date(29, 2, date(2027, 12, 1)) == date(2028, 2, 29)  # skudår
 
 
@@ -40,62 +38,73 @@ def test_infer_week_date():
     assert infer_week_date(44, 0, TODAY) == date(2026, 10, 26)
 
 
-def test_to_event_ok():
-    ev = to_event(RawEvent(4, 1, 1, (17, 0), "MIC+CH", 53), TODAY)
-    assert ev == Event(date(2027, 1, 1), time(17, 0), "gus", "MIC+CH", cell=date(2027, 1, 1))
-    assert ev.uid == "gus-20270101@svanevinterbad"
-
-
-def test_to_event_text_is_authoritative_mismatch_flagged():
-    # 27/10/2026 er tirsdag i uge 44
-    def ev(weekday, week=None):
-        return to_event(RawEvent(weekday, 27, 10, (19, 0), "X", week), TODAY)
-
-    assert ev(1, 44).mismatch == "" and ev(1).mismatch == ""
-    wrong_day = ev(0, 44)  # står i mandagsrækken
-    assert wrong_day.date == date(2026, 10, 27) and wrong_day.mismatch == "uge 44, mandag"
-    assert wrong_day.uid == "gus-20261026@svanevinterbad"  # UID fra cellen (mandag 26/10)
-    assert ev(1, 45).mismatch == "uge 45, tirsdag"  # rigtig ugedag, forkert uge
-    assert ev(5).mismatch == "lørdag"  # uge ukendt
-    assert ev(5).uid == "gus-20261027@svanevinterbad"  # uden uge: UID fra tekstens dato
-
-
-def test_to_event_unreadable():
-    assert to_event(RawEvent(0, 31, 2, None, "X"), TODAY) is None  # ugyldig dato
-    assert to_event(RawEvent(1, 27, 10, None, "MIC+CH", 44), TODAY) is None  # gus uden tid
-    assert to_event(RawEvent(2, 16, 12, (11, 0), "HB 19:00 JB", 51), TODAY) is None  # to klokkeslæt
-    assert to_event(RawEvent(2, 16, 12, (11, 0), "HB / 19.00 JB", 51), TODAY) is None
-
-
-def test_warning_and_fixed_cell_share_uid():
-    (warning,) = warning_events([Unparsed("16/12 kl elleve? HB", 2, 51), Unparsed("ingen uge", 0, None)], TODAY)
-    assert warning == Event(date(2026, 12, 16), None, "warning", "16/12 kl elleve? HB", cell=date(2026, 12, 16))
-    fixed = to_event(RawEvent(2, 16, 12, (11, 0), "HB", 51), TODAY)
-    assert warning.uid == fixed.uid == "gus-20261216@svanevinterbad"
-
-
-def test_copy_paste_gives_two_events():
-    a = to_event(RawEvent(6, 8, 11, (18, 0), "PJN", 45), TODAY)  # rigtig placering
-    b = to_event(RawEvent(6, 8, 11, (18, 0), "MS", 46), TODAY)  # copy-paste: står under uge 46
-    assert a.uid == "gus-20261108@svanevinterbad" and a.mismatch == ""
-    assert b.uid == "gus-20261115@svanevinterbad" and b.mismatch == "uge 46, søndag"
-    assert a.date == b.date and a.start == b.start
-
-
-def test_unique_uids():
-    a = Event(date(2026, 12, 16), time(11, 0), "gus", "HB")
-    b = Event(date(2026, 12, 16), time(11, 0), "gus", "BL")  # samme celle-placering (fx dobbelt tabel)
-    c = Event(date(2026, 12, 17), time(11, 0), "gus", "BL")
-    assert [e.uid for e in unique_uids([a, b, c])] == [
-        "gus-20261216@svanevinterbad",
-        "gus-20261216-2@svanevinterbad",
-        "gus-20261217@svanevinterbad",
-    ]
-
-
 def test_classify():
     assert classify("MIC+CH") == ("gus", "MIC+CH")
     assert classify("GÆSTEDAG") == ("gaestedag", "")
     assert classify("Børnegus HB") == ("boernegus", "HB")
     assert classify("Børnegus (HB)") == ("boernegus", "HB")
     assert classify("Børnegus") == ("boernegus", "")
+
+
+def test_readable_cells():
+    d = date(2026, 10, 26)
+    assert ev("26/10, 19:00 MIC+CH", 0, 44) == Event(d, time(19, 0), "gus", "MIC+CH", d)
+    assert ev("26/10 19.00 MIC+CH", 0, 44).start == time(19, 0)
+    assert ev("7/11 GÆSTEDAG", 5, 45) == Event(date(2026, 11, 7), None, "gaestedag", "", date(2026, 11, 7))
+    assert ev("20/12, 15:00 Børnegus (HB)", 6, 51).kind == "boernegus"
+    jan = ev("1/1, 17:00 MIC+CH", 4, 53)
+    assert jan.date == date(2027, 1, 1) and jan.uid == "gus-20270101@svanevinterbad"
+
+
+def test_fixture_cells_are_all_readable_and_well_placed(fixture_html):
+    for cell in parse_html(fixture_html):
+        e = cell_to_event(cell, TODAY)
+        assert e.kind != "warning" and e.date == e.cell, cell
+
+
+def test_text_is_authoritative_uid_from_cell():
+    wrong_day = ev("27/10, 19:00 X", 0, 44)  # 27/10 er tirsdag, men står i mandagsrækken
+    assert wrong_day.date == date(2026, 10, 27) and wrong_day.cell == date(2026, 10, 26)
+    assert wrong_day.uid == "gus-20261026@svanevinterbad"
+    wrong_week = ev("27/10, 19:00 X", 1, 45)  # rigtig ugedag, forkert uge
+    assert wrong_week.date == date(2026, 10, 27) and wrong_week.cell == date(2026, 11, 3)
+
+
+@pytest.mark.parametrize("text", [
+    "noget helt andet",
+    "31/2, 19:00 X",  # ugyldig dato
+    "16/12 MIC+CH",  # gus uden tid
+    "16/12, 25:00 MIC+CH",  # ugyldigt tidspunkt
+    "16/12, 11:00 HB 19:00 JB",  # to gus i én celle
+    "16/12 kl elleve? HB",
+])
+def test_unreadable_cell_is_warning_on_cell_date(text):
+    d = date(2026, 12, 16)
+    assert ev(text, 2, 51) == Event(d, None, "warning", text, d)
+
+
+def test_warning_and_fixed_cell_share_uid():
+    assert ev("16/12 kl elleve? HB", 2, 51).uid == ev("16/12, 11:00 HB", 2, 51).uid == "gus-20261216@svanevinterbad"
+
+
+def test_copy_paste_gives_two_events():
+    a = ev("8/11, 18:00 PJN", 6, 45)
+    b = ev("8/11, 18:00 MS", 6, 46)  # copy-paste: står under uge 46
+    assert (a.date, a.start) == (b.date, b.start)
+    assert a.uid == "gus-20261108@svanevinterbad" and b.uid == "gus-20261115@svanevinterbad"
+
+
+def test_invalid_week_is_layout_error():
+    with pytest.raises(LayoutError):
+        ev("1/1, 17:00 X", 0, 60)
+
+
+def test_unique_uids():
+    d = date(2026, 12, 16)
+    a, b = Event(d, time(11, 0), "gus", "HB", d), Event(d, time(11, 0), "gus", "BL", d)  # samme celle
+    c = Event(d, time(11, 0), "gus", "BL", date(2026, 12, 17))
+    assert [e.uid for e in unique_uids([a, b, c])] == [
+        "gus-20261216@svanevinterbad",
+        "gus-20261216-2@svanevinterbad",
+        "gus-20261217@svanevinterbad",
+    ]

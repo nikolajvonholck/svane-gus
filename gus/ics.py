@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from icalendar import Calendar, Event as VEvent, Timezone, TimezoneDaylight, TimezoneStandard
 
 from .parse import WEEKDAYS
+from .model import WARNING
 from .store import Store, record_date, record_start
 
 TZID = "Europe/Copenhagen"
@@ -45,9 +46,18 @@ def _utc(ts: str) -> datetime:
     return datetime.fromisoformat(ts).astimezone(timezone.utc)
 
 
+def _place(d: date) -> str:
+    return f"uge {d.isocalendar().week}, {WEEKDAYS[d.weekday()]}"
+
+
+def _misplaced(rec: dict) -> bool:
+    """Datoen i teksten passer ikke med cellens placering i tabellen."""
+    return rec["cell"] != rec["date"]
+
+
 def summary(rec: dict) -> str:
     kind, gusmester = rec["kind"], rec["gusmester"]
-    if kind == "warning":
+    if kind == WARNING:
         return f'⚠ Ulæselig gus: "{gusmester}"'
     if kind == "gaestedag":
         title = "Gæstedag (Svane)"
@@ -55,26 +65,20 @@ def summary(rec: dict) -> str:
         title = f"Børnegus ({gusmester})" if gusmester else "Børnegus"
     else:
         title = f"Gus – {gusmester}" if gusmester else "Gus"
-    if rec.get("mismatch"):
-        title += f" ⚠ står under {rec['mismatch']}"
+    if _misplaced(rec):
+        title += f" ⚠ står under {_place(record_date(rec, 'cell'))}"
     return title
 
 
 def description(rec: dict) -> str:
-    kind, gusmester = rec["kind"], rec["gusmester"]
-    if kind == "warning":
-        d = record_date(rec)
-        return (
-            f"Kunne ikke læse gusplanen under uge {d.isocalendar().week}, {WEEKDAYS[d.weekday()]}: "
-            f'"{gusmester}"\nTjek {SOURCE_URL}'
-        )
+    kind, gusmester, d = rec["kind"], rec["gusmester"], record_date(rec)
+    if kind == WARNING:
+        return f'Kunne ikke læse gusplanen under {_place(d)}: "{gusmester}"\nTjek {SOURCE_URL}'
     lines = []
-    if rec.get("mismatch"):
-        d = record_date(rec)
+    if _misplaced(rec):
         lines.append(
-            f"⚠ Usikker dato: Gusplanen har dette under {rec['mismatch']}, men teksten siger "
-            f"{d.day}/{d.month} ({WEEKDAYS[d.weekday()]}, uge {d.isocalendar().week}). "
-            "Datoen fra teksten er brugt."
+            f"⚠ Usikker dato: Gusplanen har dette under {_place(record_date(rec, 'cell'))}, men teksten "
+            f"siger {d.day}/{d.month} ({_place(d)}). Datoen fra teksten er brugt."
         )
     if kind == "gaestedag":
         lines.append("Gæstedag i Svane Vinterbad.")
@@ -103,9 +107,8 @@ def build_calendar(store: Store) -> bytes:
         ev = VEvent()
         ev.add("uid", uid)
         ev.add("dtstamp", _utc(rec["updated"]))
-        ev.add("created", _utc(rec["first_seen"]))
         ev.add("last-modified", _utc(rec["updated"]))
-        ev.add("sequence", rec.get("sequence", 0))
+        ev.add("sequence", rec["sequence"])
         if start is None:
             ev.add("dtstart", d)
             ev.add("dtend", d + timedelta(days=1))

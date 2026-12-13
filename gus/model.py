@@ -1,4 +1,4 @@
-"""Event-model, årstalsudledning og UID."""
+"""Celle -> event. Én celle giver altid ét event: gus, børnegus, gæstedag eller ⚠-advarsel."""
 
 from __future__ import annotations
 
@@ -6,95 +6,55 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, time, timedelta
 
-from .parse import WEEKDAYS, RawEvent, Unparsed
+from .parse import Cell, LayoutError
 
-
-@dataclass(frozen=True)
-class Event:
-    """Én celle i gusplanen = ét event. UID'et kommer fra cellens placering (uge + ugedag),
-    så en celle beholder sit UID, når teksten rettes (fx advarsel -> gus, eller nyt tidspunkt)."""
-
-    date: date  # fra teksten (autoritativ); for advarsler = cellens dato
-    start: time | None  # None = heldagsevent
-    kind: str  # gus | boernegus | gaestedag | warning
-    gusmester: str  # for warning: cellens rå tekst
-    mismatch: str = ""  # tabelplacering der ikke passer med datoen, fx "uge 45, lørdag"
-    cell: date | None = None  # cellens dato ud fra uge + ugedag; None = brug ``date``
-    n: int = 1  # løbenummer hvis to celler har samme placering (fx samme uge i to tabeller)
-
-    @property
-    def uid(self) -> str:
-        suffix = f"-{self.n}" if self.n > 1 else ""
-        return f"gus-{(self.cell or self.date):%Y%m%d}{suffix}@svanevinterbad"
-
+WARNING = "warning"
 
 # Planer lægges op 1-2 uger før måneden, så en dato ligger aldrig langt ude i fremtiden.
 MAX_AHEAD = timedelta(days=120)
 
+_CELL_RE = re.compile(r"^(\d{1,2})/(\d{1,2})(?:,?\s*(\d{1,2})[:.](\d{2}))?\s+(\S.*)$")
+_TIME_RE = re.compile(r"\d{1,2}[:.]\d{2}")
+_BOERNEGUS_RE = re.compile(r"^børnegus\s*\(?([^)]*?)\)?$", re.IGNORECASE)
 
-def infer_date(day: int, month: int, today: date) -> date | None:
-    """Seneste forekomst af ``day/month``, der højst ligger ``MAX_AHEAD`` ude i fremtiden.
+
+@dataclass(frozen=True)
+class Event:
+    date: date  # fra teksten (autoritativ); for advarsler = cellens dato
+    start: time | None  # None = heldag
+    kind: str  # gus | boernegus | gaestedag | warning
+    gusmester: str  # for advarsler: cellens rå tekst
+    cell: date  # cellens dato ud fra uge + ugedag; bestemmer UID'et
+    n: int = 1  # løbenummer hvis to celler har samme placering (fx samme uge i to tabeller)
+
+    @property
+    def uid(self) -> str:
+        """Fra cellens placering, så en rettet celle opdaterer samme event."""
+        suffix = f"-{self.n}" if self.n > 1 else ""
+        return f"gus-{self.cell:%Y%m%d}{suffix}@svanevinterbad"
+
+
+def _latest_within_horizon(make_date, today: date) -> date | None:
+    """Seneste forekomst (næste år, i år, sidste år), der højst ligger ``MAX_AHEAD`` frem.
 
     Holder så længe en gammel tabel ligger på siden i under ca. 8 måneder (fx hen over sommeren).
-    None ved ugyldig dato (fx 31/2).
     """
     for year in (today.year + 1, today.year, today.year - 1):
         try:
-            d = date(year, month, day)
-        except ValueError:
+            d = make_date(year)
+        except ValueError:  # fx 31/2, eller uge 53 i et år med 52 uger
             continue
         if d <= today + MAX_AHEAD:
             return d
     return None
+
+
+def infer_date(day: int, month: int, today: date) -> date | None:
+    return _latest_within_horizon(lambda y: date(y, month, day), today)
 
 
 def infer_week_date(week: int, weekday: int, today: date) -> date | None:
-    """Dato for ugedag i ISO-uge, med samme år-regel som ``infer_date``."""
-    for year in (today.year + 1, today.year, today.year - 1):
-        try:
-            d = date.fromisocalendar(year, week, weekday + 1)
-        except ValueError:  # fx uge 53 i et år med 52 uger
-            continue
-        if d <= today + MAX_AHEAD:
-            return d
-    return None
-
-
-def cell_date(week: int | None, weekday: int, today: date) -> date | None:
-    return infer_week_date(week, weekday, today) if week else None
-
-
-def warning_events(cells: list[Unparsed], today: date) -> list[Event]:
-    """Heldags-advarsel for hver ulæselig celle, på cellens dato (uge + ugedag)."""
-    out = []
-    for c in cells:
-        if d := cell_date(c.week, c.weekday, today):
-            out.append(Event(d, None, "warning", c.text, cell=d))
-    return out
-
-
-def unique_uids(events: list[Event]) -> list[Event]:
-    """Giv celler med samme placering hver sit UID (``-2``, ``-3``), så ingen forsvinder."""
-    seen: dict[str, int] = {}
-    out = []
-    for ev in events:
-        n = seen[ev.uid] = seen.get(ev.uid, 0) + 1
-        out.append(replace(ev, n=n) if n > 1 else ev)
-    return out
-
-
-def place(raw: RawEvent) -> str:
-    weekday = WEEKDAYS[raw.weekday]
-    return f"uge {raw.week}, {weekday}" if raw.week else weekday
-
-
-def cell_text(raw: RawEvent) -> str:
-    t = f" {raw.time[0]:02d}:{raw.time[1]:02d}" if raw.time else ""
-    return f"{raw.day}/{raw.month}{t} {raw.label}"
-
-
-_TIME_RE = re.compile(r"\d{1,2}[:.]\d{2}")
-_BOERNEGUS_RE = re.compile(r"^børnegus\s*\(?([^)]*?)\)?$", re.IGNORECASE)
+    return _latest_within_horizon(lambda y: date.fromisocalendar(y, week, weekday + 1), today)
 
 
 def classify(label: str) -> tuple[str, str]:
@@ -106,17 +66,31 @@ def classify(label: str) -> tuple[str, str]:
     return "gus", label
 
 
-def to_event(raw: RawEvent, today: date) -> Event | None:
-    """Teksten (dato) er autoritativ. Passer den ikke med cellens placering (ugedag/uge),
-    laves eventet alligevel, men placeringen gemmes i ``mismatch``.
-    None (-> advarsel) ved ugyldig dato, hvis en gus mangler tidspunkt (kun gæstedage er heldag),
-    eller hvis teksten indeholder endnu et klokkeslæt (fx to gus i én celle)."""
-    d = infer_date(raw.day, raw.month, today)
-    kind, gusmester = classify(raw.label)
-    if d is None or (raw.time is None and kind != "gaestedag") or _TIME_RE.search(raw.label):
-        return None
-    mismatch = ""
-    if d.weekday() != raw.weekday or (raw.week and d.isocalendar().week != raw.week):
-        mismatch = place(raw)
-    start = time(*raw.time) if raw.time else None
-    return Event(d, start, kind, gusmester, mismatch, cell_date(raw.week, raw.weekday, today))
+def cell_to_event(cell: Cell, today: date) -> Event:
+    """Teksten er autoritativ for dato og tid. Kan teksten ikke læses (ugyldig dato, gus uden tid,
+    to klokkeslæt i én celle, ...), bliver cellen til en heldags-advarsel på cellens dato."""
+    cell_day = infer_week_date(cell.week, cell.weekday, today)
+    if cell_day is None:
+        raise LayoutError(f"Ugyldigt ugenummer {cell.week}: {cell.text!r}")
+    warning = Event(cell_day, None, WARNING, cell.text, cell_day)
+
+    m = _CELL_RE.match(cell.text)
+    if not m:
+        return warning
+    day, month, hh, mm, label = m.groups()
+    d = infer_date(int(day), int(month), today)
+    start = time(int(hh), int(mm)) if hh and int(hh) < 24 and int(mm) < 60 else None
+    kind, gusmester = classify(label)
+    if d is None or _TIME_RE.search(label) or (start is None and kind != "gaestedag"):
+        return warning
+    return Event(d, start, kind, gusmester, cell_day)
+
+
+def unique_uids(events: list[Event]) -> list[Event]:
+    """Giv celler med samme placering hver sit UID (``-2``, ``-3``), så ingen forsvinder."""
+    seen: dict[str, int] = {}
+    out = []
+    for ev in events:
+        n = seen[ev.uid] = seen.get(ev.uid, 0) + 1
+        out.append(replace(ev, n=n) if n > 1 else ev)
+    return out
